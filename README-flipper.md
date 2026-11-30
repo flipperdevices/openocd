@@ -21,6 +21,16 @@ Everything else comes from mainline, including RP2350 (`target/rp2350.cfg`, the 
 - **ST-Link firmware older than V2J24** has no dapdirect support: use `interface/stlink-hla.cfg` instead of `interface/stlink.cfg`.
 - Deprecated commands such as `gdb_port`, `cmsis_dap_serial`, `hla_serial` and `-chain-position` still work, with a warning.
 
+## Changes
+
+Changes reach `flipper` only through pull requests against it. A ruleset on `flipper` requires the Flipper build workflow's `ok` check, which passes when every platform built and passed its smoke test. Each run keeps its archives as artifacts named `openocd-<platform>`, to try a change on hardware before it is released:
+
+```shell
+gh run download <run-id> -R flipperdevices/openocd -n openocd-darwin-arm64 -D pr-openocd
+tar -xzf pr-openocd/*.tar.gz -C pr-openocd   # the .zip on Windows
+pr-openocd/openocd/openocd --version         # 0.12.0+dev-flipper-g<commit>
+```
+
 ## Releases
 
 Tag `flipper-v<N>` on the `flipper` branch. The release workflow builds and tests every platform and publishes:

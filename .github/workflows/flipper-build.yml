@@ -141,3 +141,18 @@ jobs:
           archives=(dist/*.tar.gz dist/*.zip)
           "$python" contrib/flipper/smoke.py "${archives[0]}" \
             ${{ inputs.tag && format('--version 0.12.0+dev-{0}', inputs.tag) || '--version 0.12.0+dev-flipper-g' }}
+
+  # The one check the flipper ruleset requires, so adding a platform needs no change
+  # to the ruleset: it fails unless every build and test succeeded.
+  ok:
+    if: always()
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
