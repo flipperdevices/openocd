@@ -8,6 +8,7 @@ The `flipper` branch is mainline [OpenOCD](https://github.com/openocd-org/openoc
 | --- | --- |
 | FreeRTOS register stacking for ARMv8-M (Cortex-M33), with and without FPU frames | Mainline reads M33 task stacks with the Cortex-M4 layouts, so thread backtraces are garbage. From [raspberrypi/openocd#151](https://github.com/raspberrypi/openocd/pull/151) |
 | `transport select hla_swd` (and the other deprecated names) on any adapter | `interface/stlink.cfg` now uses the dapdirect `st-link` driver; older project scripts still select `hla_swd` |
+| RP2350 flash driver restores `CPACR` after its RCP init | Otherwise a firmware that gdb attached to and resumed faults on its next coprocessor use |
 | `guess-rev.sh` honours `OPENOCD_RELSTR` | Release builds name their own version suffix |
 | `contrib/flipper/`, `.github/workflows/flipper-*.yml` | Release builds |
 

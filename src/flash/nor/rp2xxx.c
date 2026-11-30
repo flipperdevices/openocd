@@ -42,6 +42,8 @@
 #define BOOTROM_STATE_RESET_OTHER_CORE   0x02
 #define BOOTROM_STATE_RESET_GLOBAL_STATE 0x04
 
+#define M33_CPACR						0xe000ed88u
+
 #define ACCESSCTRL_LOCK_OFFSET			0x40060000u
 #define ACCESSCTRL_CFGRESET_OFFSET		0x40060008u
 #define ACCESSCTRL_GPIO_NSMASK0_OFFSET	0x4006000cu
@@ -221,6 +223,8 @@ struct rp2xxx_flash_bank {
 
 	struct cortex_m_saved_security saved_security;
 	bool accessctrl_dirty;
+	bool cpacr_saved;
+	uint32_t saved_cpacr;
 	uint8_t saved_accessctrl[ACCESSCTRL_SAVE_SIZE]; /* in target byte order */
 };
 
@@ -689,6 +693,16 @@ static int rp2350_init_arm_core0(struct target *target, struct rp2xxx_flash_bank
 		return ERROR_BUF_TOO_SMALL;
 	}
 
+	/* rcp_init leaves only CP7 enabled: restored in cleanup_after_raw_flash_cmd() */
+	if (!priv->cpacr_saved) {
+		retval = target_read_u32(target, M33_CPACR, &priv->saved_cpacr);
+		if (retval != ERROR_OK) {
+			LOG_ERROR("RP2350 init ARM core: failed to read CPACR");
+			return retval;
+		}
+		priv->cpacr_saved = true;
+	}
+
 	int err = target_write_memory(target,
 		priv->ram_algo_space->address,
 		1,
@@ -878,6 +892,12 @@ static void cleanup_after_raw_flash_cmd(struct target *target, struct rp2xxx_fla
 		if (priv->accessctrl_dirty) {
 			retval1 = rp2350_restore_accessctrl(target, priv);
 			priv->accessctrl_dirty = false;
+		}
+
+		if (priv->cpacr_saved) {
+			if (target_write_u32(target, M33_CPACR, priv->saved_cpacr) != ERROR_OK)
+				LOG_WARNING("RP2xxx: CPACR was not restored. The application may fault on coprocessor use, use 'reset' instead");
+			priv->cpacr_saved = false;
 		}
 
 		int retval2 = ERROR_OK;
