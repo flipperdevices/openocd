@@ -223,7 +223,6 @@ struct rp2xxx_flash_bank {
 
 	struct cortex_m_saved_security saved_security;
 	bool accessctrl_dirty;
-	/* CPACR as the target had it before rcp_init, which enables only CP7 */
 	bool cpacr_saved;
 	uint32_t saved_cpacr;
 	uint8_t saved_accessctrl[ACCESSCTRL_SAVE_SIZE]; /* in target byte order */
@@ -694,10 +693,7 @@ static int rp2350_init_arm_core0(struct target *target, struct rp2xxx_flash_bank
 		return ERROR_BUF_TOO_SMALL;
 	}
 
-	/* rcp_init overwrites CPACR with only CP7 enabled. A running application that
-	   uses other coprocessors (FPU, DCP, GPIO coprocessor) would fault on its next
-	   access once resumed, so keep its value for cleanup_after_raw_flash_cmd().
-	   Keep the first value if a previous setup was not cleaned up. */
+	/* rcp_init leaves only CP7 enabled: restored in cleanup_after_raw_flash_cmd() */
 	if (!priv->cpacr_saved) {
 		retval = target_read_u32(target, M33_CPACR, &priv->saved_cpacr);
 		if (retval != ERROR_OK) {
@@ -899,7 +895,6 @@ static void cleanup_after_raw_flash_cmd(struct target *target, struct rp2xxx_fla
 		}
 
 		if (priv->cpacr_saved) {
-			/* Before the security state: CPACR is written as rcp_init saw it, Secure */
 			if (target_write_u32(target, M33_CPACR, priv->saved_cpacr) != ERROR_OK)
 				LOG_WARNING("RP2xxx: CPACR was not restored. The application may fault on coprocessor use, use 'reset' instead");
 			priv->cpacr_saved = false;
