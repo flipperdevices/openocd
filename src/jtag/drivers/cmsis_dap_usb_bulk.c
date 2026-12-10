@@ -107,6 +107,10 @@ static int cmsis_dap_usb_open(struct cmsis_dap *dap, const uint16_t vids[], cons
 		if (id_filter && !id_match)
 			continue;
 
+		/* Select the physical probe before opening any USB handle. */
+		if (!jtag_libusb_match_location(dev))
+			continue;
+
 		/* Don't continue if we asked for a serial number and the device doesn't have one */
 		if (dev_desc.iSerialNumber == 0 && serial && serial[0])
 			continue;

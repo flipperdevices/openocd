@@ -267,6 +267,16 @@ static int cmsis_dap_quit(void);
 static int cmsis_dap_open(void)
 {
 	const struct cmsis_dap_backend *backend = NULL;
+	if (cmsis_dap_backend >= 0)
+		backend = cmsis_dap_backends[cmsis_dap_backend];
+
+	if (adapter_usb_get_location()) {
+		if (backend && backend != &cmsis_dap_usb_backend) {
+			LOG_ERROR("CMSIS-DAP backend does not support adapter usb location");
+			return ERROR_FAIL;
+		}
+		backend = &cmsis_dap_usb_backend;
+	}
 
 	struct cmsis_dap *dap = calloc(1, sizeof(struct cmsis_dap));
 	if (!dap) {
@@ -275,9 +285,8 @@ static int cmsis_dap_open(void)
 	}
 
 	int retval = ERROR_FAIL;
-	if (cmsis_dap_backend >= 0) {
-		/* Use forced backend */
-		backend = cmsis_dap_backends[cmsis_dap_backend];
+	if (backend) {
+		/* Use the requested backend, or USB bulk for a location. */
 		if (backend->open)
 			retval = backend->open(dap, adapter_usb_get_vids(),
 				adapter_usb_get_pids(), adapter_get_required_serial());

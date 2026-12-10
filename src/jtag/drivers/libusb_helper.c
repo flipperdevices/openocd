@@ -86,6 +86,18 @@ static bool jtag_libusb_location_equal(struct libusb_device *device)
 }
 #endif /* HAVE_LIBUSB_GET_PORT_NUMBERS */
 
+bool jtag_libusb_match_location(struct libusb_device *device)
+{
+	if (!adapter_usb_get_location())
+		return true;
+#ifdef HAVE_LIBUSB_GET_PORT_NUMBERS
+	return jtag_libusb_location_equal(device);
+#else
+	LOG_ERROR("USB location filtering requires libusb port-number support");
+	return false;
+#endif
+}
+
 
 /* Returns true if the string descriptor indexed by str_index in device matches string */
 static bool string_descriptor_equal(struct libusb_device_handle *device, uint8_t str_index,
