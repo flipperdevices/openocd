@@ -307,7 +307,11 @@ static int cmsis_dap_open(void)
 	}
 
 	if (retval != ERROR_OK) {
-		LOG_ERROR("unable to find a matching CMSIS-DAP device");
+		if (adapter_usb_get_location())
+			LOG_ERROR("unable to find a matching CMSIS-DAP device at USB location %s",
+				adapter_usb_get_location());
+		else
+			LOG_ERROR("unable to find a matching CMSIS-DAP device");
 		free(dap);
 		return retval;
 	}

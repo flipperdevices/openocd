@@ -88,14 +88,7 @@ static bool jtag_libusb_location_equal(struct libusb_device *device)
 
 bool jtag_libusb_match_location(struct libusb_device *device)
 {
-	if (!adapter_usb_get_location())
-		return true;
-#ifdef HAVE_LIBUSB_GET_PORT_NUMBERS
-	return jtag_libusb_location_equal(device);
-#else
-	LOG_ERROR("USB location filtering requires libusb port-number support");
-	return false;
-#endif
+	return !adapter_usb_get_location() || jtag_libusb_location_equal(device);
 }
 
 
@@ -182,7 +175,7 @@ int jtag_libusb_open(const uint16_t vids[], const uint16_t pids[],
 		if (!jtag_libusb_match_ids(&dev_desc, vids, pids))
 			continue;
 
-		if (adapter_usb_get_location() && !jtag_libusb_location_equal(devs[idx]))
+		if (!jtag_libusb_match_location(devs[idx]))
 			continue;
 
 		err_code = libusb_open(devs[idx], &libusb_handle);
