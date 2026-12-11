@@ -10,6 +10,7 @@
 #include "config.h"
 #endif
 
+#include <stdio.h>
 #include <string.h>
 
 #include <helper/log.h>
@@ -77,7 +78,22 @@ static bool jtag_libusb_location_equal(struct libusb_device *device)
 	}
 	dev_bus = libusb_get_bus_number(device);
 
-	return adapter_usb_location_equal(dev_bus, port_path, path_len);
+	if (adapter_usb_location_equal(dev_bus, port_path, path_len))
+		return true;
+
+	if (LOG_LEVEL_IS(LOG_LVL_DEBUG)) {
+		/* "<bus>-<port>.<port>...", up to 3 digits each */
+		char location[4 + MAX_USB_PORTS * 4];
+		int len = sprintf(location, "%u", dev_bus);
+		for (int i = 0; i < path_len; i++)
+			len += sprintf(location + len, "%c%u", i ? '.' : '-', port_path[i]);
+
+		struct libusb_device_descriptor dev_desc;
+		if (libusb_get_device_descriptor(device, &dev_desc) == 0)
+			LOG_DEBUG("skipping USB device %04x:%04x at location %s",
+				dev_desc.idVendor, dev_desc.idProduct, location);
+	}
+	return false;
 }
 #else /* HAVE_LIBUSB_GET_PORT_NUMBERS */
 static bool jtag_libusb_location_equal(struct libusb_device *device)

@@ -272,7 +272,11 @@ static int cmsis_dap_open(void)
 
 	if (adapter_usb_get_location()) {
 		if (backend && backend != &cmsis_dap_usb_backend) {
-			LOG_ERROR("CMSIS-DAP backend does not support adapter usb location");
+			LOG_ERROR("CMSIS-DAP %s backend does not support adapter usb location", backend->name);
+			return ERROR_FAIL;
+		}
+		if (!cmsis_dap_usb_backend.open) {
+			LOG_ERROR("adapter usb location needs the CMSIS-DAP usb_bulk backend, which is disabled by configure");
 			return ERROR_FAIL;
 		}
 		backend = &cmsis_dap_usb_backend;
@@ -308,7 +312,7 @@ static int cmsis_dap_open(void)
 
 	if (retval != ERROR_OK) {
 		if (adapter_usb_get_location())
-			LOG_ERROR("unable to find a matching CMSIS-DAP device at USB location %s",
+			LOG_ERROR("unable to find a matching CMSIS-DAP v2 (usb_bulk) device at USB location %s",
 				adapter_usb_get_location());
 		else
 			LOG_ERROR("unable to find a matching CMSIS-DAP device");

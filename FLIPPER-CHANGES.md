@@ -23,11 +23,11 @@ Base: mainline [`openocd-org/openocd`](https://github.com/openocd-org/openocd) c
 
 ## Checked on hardware
 
-- Flipper One (RP2350, CMSIS-DAP probe), macOS and Windows: SWD, slot flashing, and FreeRTOS backtraces of all tasks. The previous Raspberry Pi build gave none.
-- Flipper One, macOS, with plain `target/rp2350.cfg` (flash size detected): `CPACR` kept at `0x00f0c303` through `flash probe` and through gdb attach and detach, also after 10 s halted; the firmware keeps running. Before the CPACR patch it was left at `0x0000c000` and the firmware faulted.
-- BUSY Bar (STM32U5), Windows: chip ID, `program … verify reset exit`, and FreeRTOS backtraces of all 46 tasks.
-- Flipper Zero (STM32WB55), Windows, at 24 MHz with its own `stm32wbx.cfg`: chip ID, flash verify, and FreeRTOS backtraces.
-- Flipper One lab, Linux, 2026-12-10: both probes selected through explicit USB bulk and automatic backend selection, with only the requested USB device opened. Incorrect serials and a nonexistent USB location fail; `flash probe` preserves `CPACR` at `0x00f0c303` on both DUTs. Nine selection/CPACR checks passed; baseline programming, readback verification and reboot also passed.
+- Flipper One (RP2350, CMSIS-DAP probe), macOS and Windows: SWD, slot flashing, and FreeRTOS backtraces of all tasks.
+- Flipper One, macOS, with plain `target/rp2350.cfg` (flash size detected): `CPACR` unchanged through `flash probe`, gdb attach and detach, and a long halt; the firmware keeps running.
+- Two Flipper One debug probes, Linux and macOS: `adapter usb location` opens only the probe at that location, with the automatic and the `usb_bulk` backend, also with two OpenOCD instances at once. A wrong location or serial fails, and the `hid` and `tcp` backends reject a location.
+- BUSY Bar (STM32U5), Windows: chip ID, flashing with verify, and FreeRTOS backtraces.
+- Flipper Zero (STM32WB55), Windows: chip ID, flash verify, and FreeRTOS backtraces.
 
 ## Known issues
 
