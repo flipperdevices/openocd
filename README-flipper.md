@@ -9,6 +9,7 @@ The `flipper` branch is mainline [OpenOCD](https://github.com/openocd-org/openoc
 | FreeRTOS register stacking for ARMv8-M (Cortex-M33), with and without FPU frames | Mainline reads M33 task stacks with the Cortex-M4 layouts, so thread backtraces are garbage. From [raspberrypi/openocd#151](https://github.com/raspberrypi/openocd/pull/151) |
 | `transport select hla_swd` (and the other deprecated names) on any adapter | `interface/stlink.cfg` now uses the dapdirect `st-link` driver; older project scripts still select `hla_swd` |
 | RP2350 flash driver restores `CPACR` after its RCP init | Otherwise a firmware that gdb attached to and resumed faults on its next coprocessor use |
+| CMSIS-DAP USB bulk honors `adapter usb location` before opening a probe | Select the intended physical probe even when several probes share VID/PID and serial |
 | `guess-rev.sh` honours `OPENOCD_RELSTR` | Release builds name their own version suffix |
 | `contrib/flipper/`, `.github/workflows/flipper-*.yml` | Release builds |
 
@@ -19,6 +20,7 @@ Everything else comes from mainline, including RP2350 (`target/rp2350.cfg`, the 
 ## Compatibility notes
 
 - **RP2350:** use mainline's `target/rp2350.cfg`. Targets are `rp2350.cm0` and `rp2350.cm1`. Raspberry Pi's `rp2350-rescue.cfg` and `rp2350-riscv.cfg` do not exist here: use `-c "set RESCUE 1"` or `-c "set USE_CORE {rv0 rv1}"`. The RISC-V cores cannot be debugged yet.
+- **CMSIS-DAP USB location:** the automatic backend selects USB bulk when `adapter usb location` is set. An explicitly selected HID or TCP backend rejects a USB location.
 - **ST-Link firmware older than V2J24** has no dapdirect support: use `interface/stlink-hla.cfg` instead of `interface/stlink.cfg`.
 - Deprecated commands such as `gdb_port`, `cmsis_dap_serial`, `hla_serial` and `-chain-position` still work, with a warning.
 

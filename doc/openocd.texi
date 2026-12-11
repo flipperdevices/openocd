@@ -2522,6 +2522,11 @@ roots at @var{bus} and walks down the physical ports, with each
 @var{port} option specifying a deeper level in the bus topology, the last
 @var{port} denoting where the target adapter is actually plugged.
 The USB bus topology can be queried with the command @emph{lsusb -t} or @emph{dmesg}.
+With @option{-d}, drivers that honour the location log the location of each
+USB device they skip.
+
+The CMSIS-DAP driver honours the location with its @option{usb_bulk} backend
+only; its @option{hid} and @option{tcp} backends reject it.
 
 This command is only available if your libusb1 is at least version 1.0.16.
 @end deffn
@@ -2677,7 +2682,7 @@ Specifies how to communicate with the adapter:
 @item @option{auto} First try USB bulk CMSIS-DAP v2, if not found try USB HID
 CMSIS-DAP v1, if not found try TCP (if @command{cmsis-dap tcp host} is
 configured). This is the default if @command{cmsis-dap backend} is not
-specified.
+specified. If @command{adapter usb location} is set, only USB bulk is tried.
 @end itemize
 @end deffn
 
